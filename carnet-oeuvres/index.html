@@ -38,6 +38,8 @@
   </header>
   <div class="corps">
     <section id="atelier" aria-label="Dessiner autour de l'œuvre">
+      <div id="infos" role="toolbar" aria-label="Infos sur l'œuvre"></div>
+      <div id="info" role="region" aria-live="polite" hidden><button id="info-fermer" aria-label="Fermer">×</button><div id="info-texte"></div></div>
       <div id="feuille"><canvas id="fond"></canvas><canvas id="vif"></canvas></div>
       <div id="outils" role="toolbar" aria-label="Outils">
         <div class="groupe" id="g-outil">
@@ -76,7 +78,7 @@
   <header class="barre"><a class="btn" id="r-retour" href="#/">Retour</a><h2 id="r-compte"></h2><button class="btn" id="r-nb">Couleur</button></header>
   <div id="r-score"><div class="jauge" id="r-jauge"></div><p id="r-points" role="status"></p></div>
   <div id="carte"><button id="q-face" hidden><small id="q-theme"></small><span id="q-vues"></span><strong id="q-texte"></strong><span class="aide" id="q-aide">Réponds à voix haute, puis touche la carte</span></button><div id="q-dos" hidden></div><button id="r-face" aria-label="Retourner la carte"><img id="r-img" alt="" draggable="false"></button><div id="r-dos" hidden></div></div>
-  <div class="choix" id="r-choix"><button class="btn rate" id="r-non">Raté</button><button class="btn" id="r-cote">Mettre de côté</button><button class="btn plein" id="r-tour">Retourner</button><button class="btn bon" id="r-oui">Bonne réponse</button></div>
+  <div class="choix" id="r-choix"><button class="btn plein" id="r-tour">Voir la réponse</button><button class="btn rate" id="r-non">Raté</button><button class="btn cote" id="r-cote">De côté</button><button class="btn bon" id="r-oui">Réussi</button></div>
   <div id="r-fin" hidden><h1 id="r-titre"></h1><p id="r-bilan"></p><button class="btn plein" id="r-cotes"></button><button class="btn plein" id="r-ratees"></button><button class="btn" id="r-encore">Nouvelle partie</button></div>
 </main>
 
@@ -97,7 +99,9 @@
 </main>
 
 <script src="oeuvres.js"></script>
+<script src="infos.js"></script>
 <script src="cours.js"></script>
+<script src="anecdotes.js"></script>
 <script src="dessin.js"></script>
 <script src="app.js"></script>
 </body>

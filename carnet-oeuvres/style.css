@@ -29,6 +29,9 @@ button:disabled{opacity:.35;cursor:default}
 #mur a:hover img{outline:2px solid var(--accent);outline-offset:3px}
 #mur b{display:block;font-weight:500;line-height:1.3;margin-top:8px}
 #mur small{color:var(--doux);font-size:14px}
+#mur .identite{margin:4px 0 6px;font-size:14px;line-height:1.4}
+.identite{display:block}.identite>span{display:block}
+.identite i{font-style:normal;color:var(--doux)}.identite i::after{content:" :"}
 #mur::after{content:"";flex:10 1 0}
 footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:36px;color:var(--doux)}
 #themes{display:flex;gap:4px}
@@ -45,6 +48,14 @@ footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:36px;c
 .large{display:none}
 .corps{flex:1;min-height:0;display:flex}
 #atelier{flex:1;display:flex;flex-direction:column}
+#infos{flex:none;display:flex;gap:6px;padding:6px 10px;overflow-x:auto;border-bottom:1px solid var(--ligne)}
+#infos button{flex:none;padding:6px 14px;font-size:15px;border:1px solid var(--ligne);border-radius:4px;white-space:nowrap}
+#infos [aria-pressed=true]{background:var(--accent);color:var(--suraccent)}
+#info{flex:none;max-height:38%;overflow-y:auto;background:var(--fond);color:var(--encre);border-bottom:1px solid var(--ligne);padding:14px 16px;font-size:16px;line-height:1.5}
+#info[hidden]{display:none}
+#info h3{font-size:22px;margin:0 44px 8px 0}#info p{margin:0 0 10px}#info .identite>span{margin-bottom:5px}
+#info-fermer{position:sticky;top:-6px;float:right;width:44px;padding:0;font-size:24px;background:var(--fond)}
+#r-dos .identite{margin-bottom:14px}
 #feuille{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--champ)}
 #feuille canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #feuille textarea{position:absolute;background:#fffd;color:#111;border:1px dashed #0f5e5a;padding:0;margin:0;resize:none;overflow:hidden;white-space:pre;line-height:1.25;font-family:Figtree,system-ui,sans-serif;outline:0;border-radius:0}
@@ -80,6 +91,11 @@ details ul{margin:0;padding-left:20px}
 [data-vue=fiche] #atelier{display:none}
 [data-vue=fiche] #fiche,[data-vue=deux] #fiche{display:block}
 @media(min-width:900px){
+  #atelier{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:1fr auto}
+  #infos{flex-direction:column;overflow:visible;border-bottom:0;border-right:1px solid var(--ligne);padding:12px 10px}
+  #outils{grid-column:1/-1}
+  #info{grid-column:2;grid-row:1;width:300px;max-height:none;border-bottom:0;border-right:1px solid var(--ligne)}
+  #feuille{grid-column:3;grid-row:1}
   .large{display:inline-flex}
   .barre h2{font-size:24px}
   [data-vue=deux] #fiche{flex:0 0 400px;border-left:1px solid var(--ligne)}
@@ -108,7 +124,7 @@ details ul{margin:0;padding-left:20px}
 #r-dos p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 #r-dos dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:0}
 #r-dos dt{color:var(--doux)}#r-dos dd{margin:0;overflow-wrap:anywhere}
-.choix{display:flex;gap:10px;margin-top:12px;flex:none}.choix button{flex:1;min-height:52px}
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;flex:none}.choix button{flex:1;min-height:52px}
 #r-fin{margin:auto;text-align:center;width:100%;max-width:420px}#r-fin h1{margin-bottom:12px}#r-fin .btn{width:100%;min-height:52px;margin-top:10px}
 
 /* LE JEU : les trois tas ont chacun leur couleur */
@@ -118,6 +134,8 @@ details ul{margin:0;padding-left:20px}
 .jauge .bon{background:var(--bon)}.jauge .rate{background:var(--rate)}.jauge .cote{background:var(--cote)}
 #r-score{flex:none;margin-bottom:10px}#r-score p{margin:6px 0 0;font-size:15px;color:var(--doux);font-variant-numeric:tabular-nums}
 .choix .btn{padding:8px}
+#r-tour{flex:1 0 100%}
+.choix .cote{background:var(--cote);border-color:var(--cote);color:#241a00}
 .choix .bon{background:var(--bon);border-color:var(--bon);color:#fff}.choix .rate{background:var(--rate);border-color:var(--rate);color:#fff}
 
 /* COURS */

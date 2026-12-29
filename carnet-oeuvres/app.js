@@ -38,10 +38,12 @@ function avancement(o) {
   const r = []; if (d) r.push('annotée'); if (n) r.push(`fiche ${n}/8`); if (p) r.push(`${p} problématique${p > 1 ? 's' : ''}`);
   return r.join(', ') || 'à commencer';
 }
+// La carte d'identité vérifiée d'une œuvre, écrite dans infos.js
+const carteIdentite = id => `<span class="identite">${IDENTITE.map(([c, n]) => `<span><i>${n}</i> ${proteger(INFOS[id][c])}</span>`).join('')}</span>`;
 function accueil() {
   $('mur').innerHTML = OEUVRES.map(o => {
     const r = o.l / o.h;
-    return `<a href="#/oeuvre/${o.id}" style="flex:${r} 1 ${Math.max(140, r * 190)}px;max-width:${r * 330}px"><img src="img/${o.id}.jpg" width="${o.l}" height="${o.h}" alt=""><b>${o.titre}</b><small>${avancement(o)}</small></a>`;
+    return `<a href="#/oeuvre/${o.id}" style="flex:${r} 1 ${Math.max(140, r * 190)}px;max-width:${r * 330}px"><img src="img/${o.id}.jpg" width="${o.l}" height="${o.h}" alt=""><b>${o.titre}</b>${carteIdentite(o.id)}<small>${avancement(o)}</small></a>`;
   }).join('');
 }
 const THEMES = [['blanc', '#ffffff', 'Blanc'], ['rose', '#fbdfe4', 'Rose clair'], ['petrole', '#0f4f4d', 'Vert pétrole'], ['ciel', '#d3eafa', 'Bleu ciel'], ['noir', '#0d0d0d', 'Noir']];
@@ -60,10 +62,25 @@ function bientot(cle, valeur) { M[cle] = { maj: Date.now(), v: valeur }; etat('�
 function finir() { for (const c in minuteur) { clearTimeout(minuteur[c]); delete minuteur[c]; garder(c, M[c].v); } }
 addEventListener('pagehide', finir); document.addEventListener('visibilitychange', () => { if (document.hidden) finir(); });
 
+// Les petits boutons d'infos : un clic ouvre le texte, un deuxième clic le ferme. On peut dessiner en même temps.
+let ouvert = '';
+function info(c = '') {
+  ouvert = c === ouvert ? '' : c; $('info').hidden = !ouvert;
+  document.querySelectorAll('[data-info]').forEach(b => b.setAttribute('aria-pressed', b.dataset.info === ouvert));
+  if (!ouvert) return;
+  const x = INFOS[O.id], titre = BOUTONS.find(b => b[0] === ouvert)[1], texte = ouvert === 'anecdote' ? anecdote(O.id === 'giotto' ? 'lamentation' : O.id) : x[ouvert];
+  $('info-texte').innerHTML = `<h3>${titre}</h3>` + (ouvert === 'id' ? carteIdentite(O.id) : texte.split('\n\n').map(p => `<p>${proteger(p)}</p>`).join(''));
+  $('info').scrollTop = 0;
+}
+$('infos').onclick = e => { if (e.target.dataset.info) info(e.target.dataset.info); };
+$('info-fermer').onclick = () => info();
+const anecdote = cle => ANECDOTES[cle] || '';
+
 function charger(src) { return new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; }); }
 async function oeuvre(id) {
   const o = O = trouver(id); $('o-titre').textContent = o.titre; etat('');
   Dessin.ouvrir(lire('d:' + id, []), o.l / o.h, t => garder('d:' + id, t));
+  $('infos').innerHTML = BOUTONS.map(([c, n]) => `<button data-info="${c}" aria-pressed="false">${n}</button>`).join(''); info();
   $('f-img').src = `img/${id}.jpg`; $('f-img').alt = o.titre;
   $('f-id').innerHTML = CHAMPS.map(([c, n]) => `<label class="champ">${n}<input type="text" id="c-${c}" data-c="${c}" autocomplete="off"></label>`).join('');
   const f = fiche(id); document.querySelectorAll('[data-c]').forEach(z => { z.value = f[z.dataset.c] || ''; });
@@ -161,7 +178,7 @@ function carte() {
   const o = pile[0], c = $('carte'), q = !!(o && o.q); dos = false; c.className = ''; c.style.transform = c.style.opacity = '';
   $('r-dos').hidden = $('q-dos').hidden = true; c.hidden = $('r-choix').hidden = $('r-score').hidden = !o; $('r-fin').hidden = !!o;
   $('q-face').hidden = !q; $('r-face').hidden = q; $('r-nb').hidden = !o || q;
-  $('r-tour').hidden = false; $('r-non').hidden = $('r-oui').hidden = true;
+  $('r-tour').hidden = false;
   $('r-compte').textContent = o ? `Carte ${total - pile.length + 1} sur ${total}` : '';
   $('r-jauge').innerHTML = [['bon', BON], ['rate', RATE], ['cote', COTE]].map(([n, t]) => `<i class="${n}" style="width:${100 * tas[t].length / (total || 1)}%"></i>`).join('');
   $('r-points').textContent = `${s(tas[BON].length, 'bonne', 'bonnes')}, ${s(tas[RATE].length, 'ratée', 'ratées')}, ${tas[COTE].length} de côté` + (serie > 1 ? `. Série de ${serie} !` : '');
@@ -170,6 +187,8 @@ function carte() {
     $('q-theme').innerHTML = `${proteger(o.theme)}<span>${proteger(o.source)}</span>`; $('q-texte').textContent = o.q.replace(/-t-/g, '\u2011t\u2011'); }
   else { $('r-img').src = `img/${o.id}.jpg`; $('r-img').alt = 'Œuvre à reconnaître'; teinte(); }
 }
+// L'anecdote d'une carte « reconnaître l'œuvre » : par image, ou par paquet et numéro s'il n'y a pas d'image
+const racontee = o => o.l ? anecdote(o.img[0]) : anecdote(o.paquet + '/' + o.id);
 const vues = o => o.img ? `<div class="vues">${o.img.map(i => `<img src="img/cours/${i}.jpg" alt="" draggable="false">`).join('')}</div>` : '';
 function finDePartie() {
   const b = tas[BON].length, r = tas[RATE].length, c = tas[COTE].length;
@@ -185,21 +204,21 @@ $('r-nb').onclick = () => { gris = !gris; teinte(); };
 function retourner() {
   if (dos || occupe || !pile.length) return; dos = true; const o = pile[0], z = $('carte');
   if (o.q) {
-    $('q-dos').innerHTML = `<small>${proteger(o.theme)}<span>${proteger(o.source)}</span></small>${o.l ? '' : `<h2>${proteger(o.q)}</h2>`}${vues(o)}${o.l ? `<h2>${proteger(o.l)}</h2>` : ''}<p>${proteger(o.r)}</p>${o.m ? `<p class="mots"><strong>À retenir :</strong> ${proteger(o.m)}</p>` : ''}`;
+    $('q-dos').innerHTML = `<small>${proteger(o.theme)}<span>${proteger(o.source)}</span></small>${o.l ? '' : `<h2>${proteger(o.q)}</h2>`}${vues(o)}${o.l ? `<h2>${proteger(o.l)}</h2>` : ''}<p>${proteger(o.r)}</p>${o.m ? `<p class="mots"><strong>À retenir :</strong> ${proteger(o.m)}</p>` : ''}${racontee(o) ? `<p class="mots"><strong>Anecdote :</strong> ${proteger(racontee(o))}</p>` : ''}`;
     $('q-face').hidden = true; $('q-dos').hidden = false;
   } else {
     const f = fiche(o.id), bio = lire(cleBio(o), ''), ids = CHAMPS.filter(([c]) => (f[c] || '').trim()), pbs = (f.pbs || []).filter(p => p.q.trim()).sort((a, b) => !!b.fav - !!a.fav), ctx = (f.contexte || '').trim();
-    $('r-dos').innerHTML = `<h2>${o.titre}</h2>` + (ids.length ? `<dl>${ids.map(([c, n]) => `<dt>${n}</dt><dd>${proteger(f[c])}</dd>`).join('')}</dl>` : '')
+    $('r-dos').innerHTML = `<h2>${o.titre}</h2>${carteIdentite(o.id)}` + (ids.length ? `<dl>${ids.map(([c, n]) => `<dt>${n}</dt><dd>${proteger(f[c])}</dd>`).join('')}</dl>` : '')
       + (ctx ? `<h3>Contexte historique</h3><p>${proteger(ctx)}</p>` : '') + (bio.trim() ? `<h3>L'artiste</h3><p>${proteger(bio)}</p>` : '')
       + (pbs.length ? '<h3>Problématiques</h3>' + pbs.map(p => `<p><strong>${proteger(p.q)}</strong></p>${p.a.trim() ? `<p>1. ${proteger(p.a)}</p>` : ''}${p.b.trim() ? `<p>2. ${proteger(p.b)}</p>` : ''}`).join('') : '')
       + (ids.length || pbs.length || bio.trim() || ctx ? '' : '<p>Tu n\'as pas encore rempli cette fiche.</p>') + `<p style="margin-top:18px"><a class="btn" href="#/oeuvre/${o.id}">Ouvrir l'œuvre</a></p>`;
     $('r-dos').hidden = false; teinte();
   }
-  $('r-tour').hidden = true; $('r-non').hidden = $('r-oui').hidden = false; z.classList.add('dos'); z.scrollTop = 0;
+  $('r-tour').hidden = true; z.classList.add('dos'); z.scrollTop = 0;
   if (z.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) z.animate([{ transform: 'perspective(1200px) rotateY(80deg)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
 }
 function juger(v) {
-  if (occupe || !pile.length || (!dos && v !== COTE)) return; occupe = true; const o = pile.shift(); tas[v].push(o);
+  if (occupe || !pile.length) return; occupe = true; const o = pile.shift(); tas[v].push(o);
   serie = v === BON ? serie + 1 : 0; record = Math.max(record, serie);
   garder('c:' + o.paquet, { ...su(o.paquet), [o.id]: v });
   const c = $('carte'); c.classList.add('anime'); c.style.transform = v === COTE ? 'translateY(-60%) scale(.8)' : `translateX(${v === BON ? 110 : -110}%)`; c.style.opacity = 0;
