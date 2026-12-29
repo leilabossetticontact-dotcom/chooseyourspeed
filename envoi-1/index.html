@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="blanc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet d'œuvres</title>
+<meta name="description" content="Mon carnet pour analyser et réviser 13 œuvres d'histoire de l'art.">
+<meta name="theme-color" content="#ffffff">
+<!-- Ces lignes permettent d'installer le site sur l'écran d'accueil -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Œuvres">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 1. ACCUEIL : le mur des 13 œuvres -->
+<main id="accueil" class="page">
+  <header class="tete">
+    <h1>Carnet d'œuvres</h1>
+    <nav><a class="btn plein" href="#/reviser">Réviser les œuvres</a><a class="btn plein" href="#/cours">Cours</a><a class="btn" href="#/sauvegarde">Sauvegarde</a></nav>
+  </header>
+  <div id="mur"></div>
+  <footer><span>Couleur du carnet</span><div id="themes"></div></footer>
+</main>
+
+<!-- 2. UNE ŒUVRE : le dessin d'un côté, la fiche de l'autre -->
+<main id="oeuvre" data-vue="analyse" hidden>
+  <header class="barre">
+    <a class="btn" href="#/">Retour</a>
+    <h2 id="o-titre"></h2>
+    <div class="onglets">
+      <button data-vue="analyse">Analyser</button><button data-vue="fiche">Fiche</button><button data-vue="deux" class="large">Les deux</button>
+    </div>
+  </header>
+  <div class="corps">
+    <section id="atelier" aria-label="Dessiner autour de l'œuvre">
+      <div id="infos" role="toolbar" aria-label="Infos sur l'œuvre"></div>
+      <div id="info" role="region" aria-live="polite" hidden><button id="info-fermer" aria-label="Fermer">×</button><div id="info-texte"></div></div>
+      <div id="feuille"><canvas id="fond"></canvas><canvas id="vif"></canvas></div>
+      <div id="outils" role="toolbar" aria-label="Outils">
+        <div class="groupe" id="g-outil">
+          <button data-outil="stylo">Stylo</button><button data-outil="surligneur">Surligneur</button><button data-outil="texte">Texte</button><button data-outil="gomme">Gomme</button><button data-outil="main">Déplacer</button>
+        </div>
+        <div class="groupe" id="g-couleur"></div>
+        <div class="groupe" id="g-taille"><button data-taille="2.5" aria-label="Trait fin"><i style="height:2px"></i></button><button data-taille="5" aria-label="Trait moyen"><i style="height:5px"></i></button><button data-taille="10" aria-label="Trait épais"><i style="height:9px"></i></button></div>
+        <div class="groupe"><button id="annuler">Annuler</button><button id="refaire">Refaire</button></div>
+        <div class="groupe"><button id="moins" aria-label="Dézoomer">−</button><button id="tout">Tout voir</button><button id="plus" aria-label="Zoomer">+</button></div>
+        <div class="groupe"><button id="nb" aria-pressed="false">Noir et blanc</button><button id="cacher" aria-pressed="false">Cacher mes notes</button><button id="doigt" aria-pressed="true">Dessiner au doigt</button><button id="vider">Tout effacer</button></div>
+      </div>
+    </section>
+    <section id="fiche" aria-label="Ma fiche"><div class="feuillet">
+      <img id="f-img" alt="">
+      <p id="etat" role="status"></p>
+      <h3>Carte d'identité</h3><div id="f-id" class="deux"></div>
+      <h3>Contexte historique</h3><textarea id="c-contexte" data-c="contexte" rows="5" placeholder="Qui commande l'œuvre ? Que se passe-t-il à ce moment-là ?"></textarea>
+      <h3>L'artiste en quelques lignes</h3><textarea id="c-bio" rows="4" placeholder="Formation, villes, style, place dans son époque"></textarea><p id="bio-info" class="aide"></p>
+      <h3>Problématiques</h3>
+      <details><summary>Des questions pour chercher</summary><ul>
+        <li>Qu'est-ce qui surprend, par rapport aux autres images du même sujet ?</li>
+        <li>Où va le regard en premier, et comment le peintre l'y conduit-il ?</li>
+        <li>À qui l'œuvre était-elle destinée, et à quoi servait-elle ?</li>
+        <li>Y a-t-il une tension : sacré et quotidien, beauté et violence, vrai et faux ?</li>
+        <li>Qu'est-ce que l'artiste montre de son propre talent ?</li>
+        <li>Une bonne problématique commence souvent par « Comment » ou « En quoi », et se discute en deux parties.</li>
+      </ul></details>
+      <div id="pbs"></div><button id="pb-plus" class="btn">Ajouter une problématique</button>
+      <div class="suite"><a class="btn" id="prec">Œuvre précédente</a><a class="btn" id="suiv">Œuvre suivante</a></div>
+    </div></section>
+  </div>
+</main>
+
+<!-- 3. RÉVISER : les cartes à glisser -->
+<main id="reviser" class="page colonne" hidden>
+  <header class="barre"><a class="btn" id="r-retour" href="#/">Retour</a><h2 id="r-compte"></h2><button class="btn" id="r-nb">Couleur</button></header>
+  <div id="r-score"><div class="jauge" id="r-jauge"></div><p id="r-points" role="status"></p></div>
+  <div id="carte"><button id="q-face" hidden><small id="q-theme"></small><span id="q-vues"></span><strong id="q-texte"></strong><span class="aide" id="q-aide">Réponds à voix haute, puis touche la carte</span></button><div id="q-dos" hidden></div><button id="r-face" aria-label="Retourner la carte"><img id="r-img" alt="" draggable="false"></button><div id="r-dos" hidden></div></div>
+  <div class="choix" id="r-choix"><button class="btn plein" id="r-tour">Voir la réponse</button><button class="btn rate" id="r-non">Raté</button><button class="btn cote" id="r-cote">De côté</button><button class="btn bon" id="r-oui">Réussi</button></div>
+  <div id="r-fin" hidden><h1 id="r-titre"></h1><p id="r-bilan"></p><button class="btn plein" id="r-cotes"></button><button class="btn plein" id="r-ratees"></button><button class="btn" id="r-encore">Nouvelle partie</button></div>
+</main>
+
+<!-- 4. COURS : le choix du paquet de cartes -->
+<main id="cours" class="page etroit" hidden>
+  <header class="barre"><a class="btn" href="#/">Retour</a><h2>Cours</h2></header>
+  <div id="paquets"></div>
+</main>
+
+<!-- 5. SAUVEGARDE -->
+<main id="sauvegarde" class="page etroit" hidden>
+  <header class="barre"><a class="btn" href="#/">Retour</a><h2>Sauvegarde</h2></header>
+  <p>Tes notes et tes dessins sont gardés dans ce navigateur, sur cet appareil. Pour les passer de l'ordinateur au téléphone, télécharge une sauvegarde ici, puis ouvre-la sur l'autre appareil.</p>
+  <button class="btn plein" id="s-export">Télécharger ma sauvegarde</button>
+  <label class="btn" for="s-import">Ouvrir une sauvegarde</label><input id="s-import" type="file" accept=".json,application/json">
+  <p class="aide">À l'ouverture, le carnet garde la version la plus récente de chaque dessin et de chaque fiche.</p>
+  <p id="s-etat" role="status"></p>
+</main>
+
+<script src="oeuvres.js"></script>
+<script src="infos.js"></script>
+<script src="cours.js"></script>
+<script src="anecdotes.js"></script>
+<script src="dessin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
